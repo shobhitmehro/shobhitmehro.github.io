@@ -1,29 +1,33 @@
 import React, { useState } from "react";
 import Header from "../components/Header";
-import PostCard from "../components/PostCard";
 import Experience from "../components/Experience";
-import { FaFileAlt, FaEnvelope } from "react-icons/fa";
 import Footer from "../components/Footer";
-import resume from "../data/resume.pdf";
-import { FaLinkedin, FaGithub } from "react-icons/fa";
-import { techIcons } from "../constants/icons";
 import TechIcon from "../components/TechIcon";
-import { fidLogo } from "../assets/images";
+import { FaEnvelope, FaLinkedin, FaGithub } from "react-icons/fa";
+import { techIcons } from "../constants/icons";
+import { experience } from "../data/experience";
 
 function HomePage() {
   const [highlightedTech, setHighlightedTech] = useState([]);
+  const [tooltip, setTooltip] = useState(null);
+
+  const showTooltip = (name, e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    setTooltip({ name, x: rect.left + rect.width / 2, y: rect.top - 8 });
+  };
+
   return (
-    <div className="min-h-screen w-full bg-stone-50 flex justify-center px-6 md:px-20">
+    <div className="min-h-screen w-full bg-stone-50 dark:bg-zinc-900 flex justify-center px-6 md:px-20">
       <div className="max-w-3xl w-full">
         <Header />
         <section className="mt-5">
-          <h1 className="text-3xl font-semibold text-gray-800">
+          <h1 className="text-3xl font-semibold text-gray-800 dark:text-gray-100">
             Shobhit Mehrotra
           </h1>
           <div className="flex space-x-4 pt-4">
             <a
               href="mailto:shobhitmehro@umass.edu"
-              className="flex items-center space-x-2 hover:text-zinc-300 transition duration-200"
+              className="flex items-center space-x-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 transition duration-200"
             >
               <FaEnvelope className="w-5 h-5" />
             </a>
@@ -31,7 +35,7 @@ function HomePage() {
               href="https://www.linkedin.com/in/shobhit-m"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center space-x-2 hover:text-blue-400 transition duration-200"
+              className="flex items-center space-x-2 text-gray-600 dark:text-gray-400 hover:text-blue-500 dark:hover:text-blue-400 transition duration-200"
             >
               <FaLinkedin className="w-5 h-5" />
             </a>
@@ -39,55 +43,63 @@ function HomePage() {
               href="https://github.com/shobhitmehro"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center space-x-2 hover:text-green-400 transition duration-200"
+              className="flex items-center space-x-2 text-gray-600 dark:text-gray-400 hover:text-green-500 dark:hover:text-green-400 transition duration-200"
             >
               <FaGithub className="w-5 h-5" />
             </a>
           </div>
-          <div className="flex space-x-6"></div>
-          <p className="mt-4 text-gray-600">I study computer science at UMass Amherst. I'm interested in full stack development, systems infrastructure, and graphics programming.</p>
+          <p className="mt-4 text-gray-600 dark:text-gray-400">
+            I study computer science at UMass Amherst with an expected graduation date in 2027.
+            I'm interested in systems, infrastructure, and backend development, and I have
+            experience in full-stack development. Outside of school, I like to play jazz trumpet
+            and hit the gym. Feel free to contact me to chat!
+          </p>
         </section>
 
-        <section className="mt-5">
-          <div className="flex justify-between items-center">
-            <h2 className="text-xl font-semibold text-gray-800 dark:text-gray-100">
-              Languages and Frameworks
-            </h2>
-          </div>
-
-          <div className="border border-gray-300 dark:border-gray-700 rounded-md p-4 transition-shadow mt-4">
-            <div className="flex flex-wrap justify-center gap-x-4 gap-y-3">
+        <section className="mt-6">
+          <h2 className="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-3">
+            Languages and Frameworks
+          </h2>
+          <div className="border border-gray-200 dark:border-zinc-700 rounded-lg p-4">
+            <div className="grid grid-cols-8 gap-y-4 justify-items-center sm:flex sm:flex-nowrap sm:gap-x-4 sm:justify-between">
               {techIcons.map((item) => (
                 <TechIcon
                   key={item.name}
                   name={item.name}
                   src={item.src}
+                  invertOnDark={item.invertOnDark}
                   highlighted={highlightedTech && highlightedTech.includes(item.name)}
+                  onMouseEnter={(e) => showTooltip(item.name, e)}
+                  onMouseLeave={() => setTooltip(null)}
                 />
               ))}
             </div>
           </div>
+          {tooltip && (
+            <div
+              className="fixed z-50 px-2 py-1 text-xs rounded bg-zinc-800 text-white pointer-events-none -translate-x-1/2 -translate-y-full"
+              style={{ left: tooltip.x, top: tooltip.y }}
+            >
+              {tooltip.name}
+            </div>
+          )}
         </section>
 
-        <section className="mt-5">
-          <div className="flex justify-between items-center">
-            <h2 className="text-xl font-semibold text-gray-800">
-              Work Experience
-            </h2>
-          </div>
-          <div className="mt-4">
-            <Experience
-              title="Fidelity Investments"
-              role="Software Engineer Intern"
-              duration="June 2025 - Present"
-              description="fidelity fund technology"
-              techStack={['Angular', 'Spring', 'TypeScript', 'JavaScript', 'Java', 'AWS', 'Git', 'Node']}
-              setHighlightedTech={setHighlightedTech}
-            />
-            
+        <section className="mt-6">
+          <h2 className="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-3">
+            Experience
+          </h2>
+          <div className="flex flex-col gap-3">
+            {experience.map((job) => (
+              <Experience
+                key={`${job.company}-${job.dates}`}
+                {...job}
+                setHighlightedTech={setHighlightedTech}
+              />
+            ))}
           </div>
         </section>
-        <Footer/>
+        <Footer />
       </div>
     </div>
   );

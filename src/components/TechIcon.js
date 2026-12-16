@@ -1,16 +1,23 @@
 import React from "react";
 
-function TechIcon({ name, src, alt, highlighted }) {
+function TechIcon({ name, src, alt, highlighted, invertOnDark, onMouseEnter, onMouseLeave }) {
   return (
-    <div className={`relative group w-7 h-7 sm:w-8 sm:h-8 flex-shrink-0 flex items-center justify-center`}>
+    <div
+      className="w-8 h-8 flex-shrink-0 flex items-center justify-center group cursor-default"
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
+    >
       <img
         src={src}
         alt={alt || name}
-        className={`w-full h-full object-contain filter grayscale group-hover:filter-none transition duration-300 ${highlighted ? 'filter-none grayscale-0' : ''}`}
+        className={`w-full h-full object-contain transition-all duration-200 ${
+          invertOnDark ? "dark:invert dark:hue-rotate-180" : ""
+        } ${
+          highlighted
+            ? "opacity-100 grayscale-0"
+            : "grayscale opacity-50 group-hover:opacity-100 group-hover:grayscale-0"
+        }`}
       />
-      <span className="absolute -top-7 left-1/2 -translate-x-1/2 scale-0 group-hover:scale-100 opacity-0 group-hover:opacity-100 transition-all duration-200 bg-gray-800 text-white text-xs px-2 py-1 rounded whitespace-nowrap z-10">
-        {name}
-      </span>
     </div>
   );
 }
